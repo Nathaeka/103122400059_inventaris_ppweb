@@ -54,13 +54,16 @@ Aturan:
 - Jika kategori cocok dengan daftar di atas, isi categoryId dengan id-nya; jika tidak cocok, isi "".
 - Jika deskripsi tidak disebut, isi "".`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
 
     let response: Response;
     try {
       response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': this.apiKey,
+        },
         body: JSON.stringify({
           systemInstruction: {
             parts: [{ text: systemPrompt }],
@@ -81,7 +84,10 @@ Aturan:
     }
 
     if (!response.ok) {
-      this.logger.error(`Gemini API merespons status ${response.status}`);
+      const errorBody = await response.text().catch(() => '');
+      this.logger.error(
+        `Gemini API merespons status ${response.status}: ${errorBody.slice(0, 300)}`,
+      );
       throw new BadGatewayException(
         'Layanan AI sedang bermasalah, coba lagi nanti',
       );
