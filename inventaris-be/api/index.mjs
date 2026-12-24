@@ -2,13 +2,13 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
-import express, { type Express, type Request, type Response } from 'express';
+import express from 'express';
 import { AppModule } from '../dist/app.module.js';
 import { configureApp } from '../dist/app.setup.js';
 
-let cachedServer: Express | null = null;
+let cachedServer = null;
 
-async function getServer(): Promise<Express> {
+async function getServer() {
   if (cachedServer) {
     return cachedServer;
   }
@@ -23,7 +23,7 @@ async function getServer(): Promise<Express> {
   return cachedServer;
 }
 
-export default async function handler(req: Request, res: Response) {
+export default async function handler(req, res) {
   const server = await getServer();
   server(req, res);
 }
