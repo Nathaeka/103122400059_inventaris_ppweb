@@ -2,7 +2,9 @@
 import type { Category, Product, ProductInput } from "./types";
 import { clearSession, getToken, UNAUTHORIZED_EVENT } from "./auth";
 
-const BASE_URL = "http://localhost:3001";
+const BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3001"
+).replace(/\/+$/, "");
 
 export interface AuthResponse {
   accessToken: string;
@@ -95,4 +97,10 @@ export const api = {
     }),
   deleteProduct: (id: string) =>
     request<void>(`/products/${id}`, { method: "DELETE" }),
+
+  parseProductWithAi: (text: string) =>
+    request<ProductInput>("/ai/parse-product", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    }),
 };

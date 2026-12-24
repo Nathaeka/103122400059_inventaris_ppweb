@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "./api";
+import { AiProductComposer } from "./AiProductComposer";
 import AuthPage from "./AuthPage";
 import { clearSession, getEmail, getToken, UNAUTHORIZED_EVENT } from "./auth";
 import type { Category, Product, ProductInput } from "./types";
@@ -185,6 +186,13 @@ function Inventory({
           {categories.length === 0 && <em>Belum ada kategori.</em>}
         </div>
       </section>
+
+      <AiProductComposer
+        onParsed={(draft) => {
+          setEditingId(null);
+          setForm(draft);
+        }}
+      />
 
       <section className="card">
         <h2>{editingId ? "Edit Produk" : "Tambah Produk"}</h2>

@@ -1,23 +1,13 @@
-import { ValidationPipe } from '@nestjs/common';
+// Assisted-by: Antigravity:gemini-4-argon (2026-12-24)
 import { NestFactory } from '@nestjs/core';
-import helmet from 'helmet';
 import { AppModule } from './app.module.js';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { configureApp } from './app.setup.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  configureApp(app);
 
-  app.use(helmet());
-  app.enableCors({ origin: 'http://localhost:5173' });
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-  app.useGlobalFilters(new HttpExceptionFilter());
-
-  await app.listen(3001);
+  const port = process.env.PORT ?? 3001;
+  await app.listen(port);
 }
 void bootstrap();
