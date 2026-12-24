@@ -1,9 +1,10 @@
 // Assisted-by: Antigravity:gemini-4-argon (2026-12-24)
+import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import express, { type Express, type Request, type Response } from 'express';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
+import { AppModule } from '../dist/app.module.js';
+import { configureApp } from '../dist/app.setup.js';
 
 let cachedServer: Express | null = null;
 
