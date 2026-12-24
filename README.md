@@ -1,4 +1,4 @@
-# Aplikasi Inventaris Toko — Praktikum Pemrograman Web (Modul 11–12)
+# Aplikasi Inventaris Toko — Praktikum Pemrograman Web (Modul 11–14)
 
 Repositori pengerjaan praktikum Pemrograman Web untuk aplikasi **Inventaris Toko** (arsitektur monorepo sederhana berisi backend NestJS dan frontend React).
 
@@ -6,7 +6,7 @@ Repositori pengerjaan praktikum Pemrograman Web untuk aplikasi **Inventaris Toko
 | :--- | :--- |
 | **Nama** | Andhika Fikri Ekanatha |
 | **NIM** | 103122400059 |
-| **Backend (`inventaris-be`)** | NestJS 12 (ESM), Prisma 6.19.3, PostgreSQL, Vitest, oxlint |
+| **Backend (`inventaris-be`)** | NestJS 12 (ESM), Prisma 6.19.3, PostgreSQL, Vitest, oxlint, Google Gemini API |
 | **Frontend (`inventaris-fe`)** | React, Vite, TypeScript |
 | **Package Manager** | `npm` |
 
@@ -18,7 +18,7 @@ Repositori pengerjaan praktikum Pemrograman Web untuk aplikasi **Inventaris Toko
 - **Manajemen Akun & Hashing**: Penambahan tabel `users` melalui migrasi Prisma dengan penyimpanan kata sandi ter-hash menggunakan `bcrypt` (cost factor 10).
 - **Token-Based Auth (JWT)**: Endpoint `POST /auth/register` dan `POST /auth/login` menerbitkan token JWT melalui `@nestjs/jwt` dengan validasi environment *fail-fast* (`JWT_SECRET` wajib terisi di `.env`).
 - **Proteksi Resource**: Seluruh endpoint `/categories` dan `/products` dilindungi `JwtAuthGuard` + `JwtStrategy` (termasuk verifikasi keberadaan user di database pada `validate()`).
-- **Observabilitas & Pertahanan Dasar**: Pencatatan request melalui `LoggerMiddleware`, security header via `helmet()`, pembatasan origin CORS (`http://localhost:5173`), serta rate limiting `@nestjs/throttler` (`10 req/menit` pada `/auth/*`).
+- **Observabilitas & Pertahanan Dasar**: Pencatatan request melalui `LoggerMiddleware`, security header via `helmet()`, pembatasan origin CORS (`CORS_ORIGIN`), serta rate limiting berbasis `RateLimitGuard` (`10 req/menit` pada `/auth/*`).
 - **Integrasi Frontend**: Halaman login/registrasi (`AuthPage.tsx`), penyimpanan sesi di `localStorage` (`auth.ts`), pengiriman header `Authorization: Bearer <token>` otomatis, tombol Logout, serta penanganan respons `401` dan `429`.
 
 **Kredensial Uji (Asprak):**
@@ -47,6 +47,21 @@ Pengujian otomatis dan optimisasi query pada backend telah diverifikasi dengan h
 
 ---
 
+### Modul 13: Integrasi AI (Google Gemini)
+- **Endpoint Backend**: `POST /ai/parse-product` (dilindungi `JwtAuthGuard`), memanggil Google Gemini REST API (`x-goog-api-key`) dengan model `gemini-4-hydrogen` dan output terstruktur `application/json`.
+- **Normalisasi & Cocokkan Kategori**: `AiService` memvalidasi output JSON secara ketat dan mencocokkan `categoryId` terhadap daftar kategori yang ada di database.
+- **UI Human-in-the-Loop**: Komponen `AiProductComposer.tsx` di frontend mengubah deskripsi bahasa natural menjadi draf form produk yang dapat ditinjau pengguna sebelum disimpan.
+
+---
+
+### Modul 14: Deployment Produksi (Vercel + Neon)
+- **Frontend (Vercel):** https://inventaris-ppweb-fe.vercel.app
+- **Backend (Vercel):** https://inventaris-ppweb.vercel.app
+- **Database (Neon):** PostgreSQL 16 Cloud (AWS Singapore)
+- **Konfigurasi Produksi:** Entrypoint serverless ESM (`inventaris-be/api/index.mjs`), `binaryTargets = ["native", "rhel-openssl-3.0.x"]` pada Prisma, serta SPA rewrite pada `inventaris-fe/vercel.json`.
+
+---
+
 ## Panduan Menjalankan Secara Lokal
 
 ### Prasyarat
@@ -62,8 +77,12 @@ npm install
 Salin `.env.example` menjadi `.env`, lalu isi konfigurasi database dan JWT:
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/inventaris?schema=public"
+DIRECT_URL="postgresql://USER:PASSWORD@localhost:5432/inventaris?schema=public"
 JWT_SECRET="isi-dengan-string-acak-panjang"
 JWT_EXPIRES_IN="1d"
+CORS_ORIGIN="http://localhost:5173"
+GEMINI_API_KEY="isi-dengan-gemini-api-key-anda"
+GEMINI_MODEL="gemini-4-hydrogen"
 ```
 
 Terapkan migrasi database, generate Prisma Client, lalu jalankan server development:
